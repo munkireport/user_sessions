@@ -1,5 +1,6 @@
 
-<h2 data-i18n="user_sessions.clienttab"></h2>
+
+<h2><span data-i18n="user_sessions.clienttab"></span></h2>
 
 <div id="user_sessions-msg" data-i18n="listing.loading" class="col-lg-12 text-center"></div>
 
@@ -106,6 +107,13 @@
 
 <script>
     $(document).on('appReady', function(e, lang) {
+        var eventLabels = {
+            login: i18n.t('user_sessions.login'),
+            sshlogin: i18n.t('user_sessions.sshlogin'),
+            reboot: i18n.t('user_sessions.reboot'),
+            shutdown: i18n.t('user_sessions.shutdown'),
+            logout: i18n.t('user_sessions.logout')
+        };
 
         // Get event data
         $.getJSON( appUrl + '/module/user_sessions/get_action_count/' + serialNumber, function( data ) {
@@ -163,17 +171,14 @@
                     createdRow: function( nRow, aData, iDataIndex ) {
                         // Event type
                         var eventlocal=$('td:eq(0)', nRow).html();
-                        eventlocal = eventlocal == 'login' ? i18n.t('user_sessions.login') :
-                        eventlocal = eventlocal == 'sshlogin' ? i18n.t('user_sessions.sshlogin') :
-                        eventlocal = eventlocal == 'reboot' ? i18n.t('user_sessions.reboot') :
-                        eventlocal = eventlocal == 'shutdown' ? i18n.t('user_sessions.shutdown') :
-                        (eventlocal === 'logout' ? i18n.t('user_sessions.logout') : eventlocal)
+                        eventlocal = eventLabels[eventlocal] || eventlocal;
                         $('td:eq(0)', nRow).html(eventlocal)
 
                         // Format date
                         var event = parseInt($('td:eq(4)', nRow).html());
                         var date = new Date(event * 1000);
-                        $('td:eq(4)', nRow).html('<span title="' + moment(date).fromNow() + '">'+moment(date).format('llll')+'</span>');
+                        var formattedDate = moment(date);
+                        $('td:eq(4)', nRow).html('<span title="' + formattedDate.fromNow() + '">'+formattedDate.format('llll')+'</span>');
                     }
                 });
             }

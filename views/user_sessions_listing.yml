@@ -1,0 +1,15 @@
+i18n_title: user_sessions.clienttab
+js_link: module/user_sessions/js/user_sessions
+not_null_column: event
+table:
+  - column: machine.computer_name
+    i18n_header: listing.computername
+    formatter: clientDetail
+    tab_link: user_sessions-tab
+  - column: reportdata.serial_number
+    i18n_header: serial
+  - {i18n_header: user_sessions.event, column: user_sessions.event, formatter: formatUserSessionsEvent}
+  - {i18n_header: username, column: user_sessions.user}
+  - {i18n_header: user_sessions.uid, column: user_sessions.uid}
+  - {i18n_header: user_sessions.ipaddress, column: user_sessions.remote_ssh}
+  - {i18n_header: user_sessions.time, column: user_sessions.time, formatter: formatUserSessionsTime}
