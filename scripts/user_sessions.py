@@ -14,15 +14,27 @@ Code from: Michael Lynn -
 Created for MunkiReport - https://github.com/munkireport/munkireport-php
 """
 
-from ctypes import (CDLL,
-                    Structure,
-                    POINTER,
-                    c_int64,
-                    c_int32,
-                    c_int16,
-                    c_char,
-                    c_uint32)
-from ctypes.util import find_library
+# Import ctypes before other imports to avoid conflicts
+try:
+    from ctypes import (CDLL,
+                        Structure,
+                        POINTER,
+                        c_int64,
+                        c_int32,
+                        c_int16,
+                        c_char,
+                        c_uint32)
+    from ctypes.util import find_library
+except (AttributeError, ImportError) as e:
+    # Python 3.12 ctypes compatibility issue - ctypes module is broken
+    # This indicates a corrupted or incomplete Python 3.12 installation
+    # The ctypes module itself fails to load, not our code
+    import sys
+    error_msg = str(e) if e else "Unknown error"
+    print(f"Error importing ctypes: {error_msg}", file=sys.stderr)
+    print("This indicates a broken Python 3.12 installation. Please reinstall Python 3.12.", file=sys.stderr)
+    sys.exit(1)
+
 import plistlib
 import os
 import sys
@@ -36,13 +48,11 @@ USER_PROCESS = 7
 DEAD_PROCESS = 8
 SHUTDOWN_TIME = 11
 
-
 class timeval(Structure):
     _fields_ = [
                 ("tv_sec",  c_int64),
                 ("tv_usec", c_int32),
                ]
-
 
 class utmpx(Structure):
     _fields_ = [
@@ -55,7 +65,6 @@ class utmpx(Structure):
                 ("ut_host", c_char*256),
                 ("ut_pad",  c_uint32*16),
                ]
-
 
 def get_uid(username):
     cmd = ['/usr/bin/id', '-u', username]
@@ -102,7 +111,6 @@ def fast_last(session='gui_ssh'):
                      'time': e.ut_tv.tv_sec}
         elif (e.ut_type == USER_PROCESS) or (e.ut_type == DEAD_PROCESS):
 
-
             if e.ut_type == USER_PROCESS: event_label = 'login'
             if e.ut_type == DEAD_PROCESS: event_label = 'logout'
             if session == 'gui' and e.ut_line.decode("utf-8", errors="ignore") != "console":
@@ -125,7 +133,6 @@ def fast_last(session='gui_ssh'):
     endutxent_wtmp()
     return events
 
-
 def main():
     """Main"""
 
@@ -133,14 +140,11 @@ def main():
     result = fast_last()
 
     # Write user session results to cache
+
     cachedir = '%s/cache' % os.path.dirname(os.path.realpath(__file__))
     output_plist = os.path.join(cachedir, 'user_sessions.plist')
-    try:
-        plistlib.writePlist(result, output_plist)
-    except:
-        with open(output_plist, 'wb') as fp:
-            plistlib.dump(result, fp, fmt=plistlib.FMT_XML)
-
+    with open(output_plist, 'wb') as fp:
+        plistlib.dump(result, fp, fmt=plistlib.FMT_XML)
 
 if __name__ == "__main__":
     main()
